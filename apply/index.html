@@ -553,7 +553,7 @@
     if (!pick || !text) return;
     var city = document.getElementById("city").value, key = null;
     Object.keys(JO_AREAS).forEach(function (k) { if (k.split("|")[0] === city) key = k; });
-    var useList = selCountry.cc === "962" && !hiddenCols.city && !!key;
+    var useList = selCountry.cc === "962" && !hiddenCols.city && !hiddenCols.living_area && !!key;
     var keep = pick.value;
     pick.innerHTML = useList ? '<option value="">Select… / اختر</option>' + JO_AREAS[key].map(optHtml).join("") +
       '<option value="' + AREA_OTHER + '">Other (type it) / أخرى</option>' : "";
