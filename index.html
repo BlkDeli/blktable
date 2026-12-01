@@ -6251,6 +6251,7 @@
         '<div class="m-grid">' +
           (jaNameAr(a) ? fieldHtml("Name (Arabic)", jaNameAr(a)) : "") +
           (a.email ? fieldHtml("Email", a.email) : "") +
+          (a.national_id ? fieldHtml("National ID", a.national_id) : "") +
           fieldHtml("Phone", a.phone) +
           fieldHtml("Age", ageText(a.date_of_birth) + (a.date_of_birth ? " · " + a.date_of_birth : "")) +
           hideableFieldHtml("job_applications", "How found", a.how_found, "how_found") +
@@ -6279,6 +6280,7 @@
         ? JA_NAME_PARTS.map(function (p) { return edRow(p[1], edText("ed-" + p[0], a[p[0]])); }).join("")
         : edRow("Full name", edText("ed-full_name", a.full_name))) +
       edRow("Email", edText("ed-email", a.email)) +
+      edRow("National ID", edText("ed-national_id", a.national_id)) +
       edRow("Phone", edPhone("ed-phone", a.phone)) +
       edRow("Date of birth", edDate("ed-date_of_birth", a.date_of_birth)) +
       er("How found", edText("ed-how_found", a.how_found), "how_found") +
@@ -6314,7 +6316,8 @@
       gender: gvo("ed-gender", a.gender), work_type: gvo("ed-work_type", a.work_type), currently_working: gvo("ed-currently_working", a.currently_working),
       education_level: gvo("ed-education_level", a.education_level), favorite_drink: gvo("ed-favorite_drink", a.favorite_drink), why_join: gvo("ed-why_join", a.why_join),
       extra: collectExtra(builtinExtra.job_applications, a.extra),
-      email: gv("ed-email").toLowerCase() || null
+      email: gv("ed-email").toLowerCase() || null,
+      national_id: gv("ed-national_id") || null
     };
     if (jaHasParts(a)) {
       JA_NAME_PARTS.forEach(function (p) { upd[p[0]] = gv("ed-" + p[0]) || null; });
