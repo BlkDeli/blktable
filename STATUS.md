@@ -183,7 +183,7 @@ What works right now:
 - Full architecture and the blow-by-blow history live in auto-memory (`project_blktable_app.md`) — richer than this file by design.
 
 ## Next steps
-**0-HIRE. Hiring cycle (2026-12-01).** (a) Owner: apply hiring/01 SQL, then merge #177. (b) DONE on the branch: national ID, Jordan city -> area. (d) Approved applicants -> cashier Candidates, day-7 "complete your file" form (IBAN, SWIFT, criminal record and health certificates, copied to BlkHR then wiped here): after Anan/Rayan reply.
+**0-HIRE. Hiring cycle — BUILT ON BRANCHES, NOTHING MERGED/APPLIED (owner: everything ready before anything merges).** BLKTables #177 (form) + blktable-migration hiring/01 (main) and hiring/02 + staff-sync filter (branch hiring-trainees); BlkHR feat/hiring-trainees (trainees, hiring/* endpoints, me/bank-account); wa-groups branch hiring-trainees; cashier Projects/cashier-hiring feat/hiring-cycle off Anan snapshot 325cbb4 (handoff/HANDOFF-hiring.md). Security-reviewed, findings fixed. Deploy order: BLKTables SQL 01+02 (+ hiring_link_keys row) -> BlkHR (employees.0027) -> server staff-sync.sh + wa-groups sync.py -> merge #177 -> cashier via Anan (fresh main, bundle) + env/cron -> Anan's KROM+ bank screen. Waiting on: live dry-run of 01+02 (blocked by auto mode, owner to allow/run), Anan (cashier review + KROM+ screen), Yazan (Odoo bot user + API key; until then trainees do not reach Odoo/tills).
 
 **0-NAME. Try Name (internal) on a real form** (submit one test answer), and the رضا survey and the Health / Non-conviction certificates already use it; decide whether to switch off the unused copy health-certificate-rfil (old answers stay as typed). Check `~/staff-sync.log` on the server after a day.
 
