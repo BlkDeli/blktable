@@ -16,13 +16,16 @@ const IDS = PARTS.map((p) => p + "_en").concat(PARTS.map((p) => p + "_ar"));
 t("all eight name boxes and the email are on the form, required", () => {
   IDS.concat(["email"]).forEach((id) => assert.ok(new RegExp('id="' + id + '"[^>]*required').test(page), id));
 });
-t("full_name stays, hidden, so anchors, drafts and old readers keep working", () => {
-  assert.ok(/<input type="hidden" id="full_name">/.test(page));
+t("full_name stays (the one box outside Jordan), so anchors, drafts and old readers keep working", () => {
+  assert.ok(/<div class="field" id="name-single">/.test(page) && /id="full_name"/.test(page));
+  assert.strictEqual((page.match(/class="field jo-only"/g) || []).length, 4);
   assert.ok(/ANCHOR_IDS = \{ full_name: "full_name"/.test(page));
 });
 t("every part and the email are sent to submit_job_application", () => {
-  IDS.concat(["email"]).forEach((id) => assert.ok(new RegExp(id + ': val\\("' + id + '"\\)').test(page), id));
-  assert.ok(/full_name: fullName,/.test(page) && /var fullName = joinedName\(NAME_EN\);/.test(page));
+  // Jordan only (owner, 2026-12-02): the parts, email and national ID are sent for a Jordanian applicant
+  IDS.concat(["email", "national_id"]).forEach((id) =>
+    assert.ok(new RegExp(id + ': JO \\? val\\("' + id + '"\\)').test(page), id));
+  assert.ok(/full_name: fullName,/.test(page) && /var fullName = JO \? joinedName\(NAME_EN\) : val\("full_name"\);/.test(page));
 });
 
 // Run the page's own helpers against a fake DOM.
@@ -60,9 +63,9 @@ t("a name carried from Contact Us lands in the parts of its own language", () =>
     return c.out;
   }
   assert.deepStrictEqual({ ...carry("Omar Ali Saleh Al Haddad") },
-    { first_name_en: "Omar", last_name_en: "Haddad", second_name_en: "Ali", third_name_en: "Saleh Al" });
-  assert.deepStrictEqual({ ...carry("عمر حداد") }, { first_name_ar: "عمر", last_name_ar: "حداد" });
-  assert.deepStrictEqual({ ...carry("Omar") }, { first_name_en: "Omar" });
+    { full_name: "Omar Ali Saleh Al Haddad", first_name_en: "Omar", last_name_en: "Haddad", second_name_en: "Ali", third_name_en: "Saleh Al" });
+  assert.deepStrictEqual({ ...carry("عمر حداد") }, { full_name: "عمر حداد", first_name_ar: "عمر", last_name_ar: "حداد" });
+  assert.deepStrictEqual({ ...carry("Omar") }, { full_name: "Omar", first_name_en: "Omar" });
 });
 
 t("dashboard edits the parts and rebuilds full_name from the English ones", () => {

@@ -182,10 +182,15 @@
             <span class="ar" id="draft-note-ar" dir="rtl"></span>
             <button type="button" id="draft-clear">Start over · ابدأ من جديد</button>
           </div>
-          <!-- Four parts in each language, the way BlkHR and the national ID write a name, so a hire
-               is never retyped. full_name (hidden) is the English parts joined: the dashboard, the
-               invite and every old row still read it, and "show after: full name" anchors here. -->
-          <div class="field">
+          <!-- Jordan (owner, 2026-12-02: "Jordan only for now"): four parts in each language, the
+               way BlkHR and the national ID write a name, plus email and national ID, so a hire is
+               never retyped. Other countries keep the one name box. full_name is what every reader
+               uses; for Jordan it is the English parts joined. -->
+          <div class="field" id="name-single">
+            <label for="full_name">Full name <span class="ar">/ الاسم الكامل</span> <span class="req">*</span></label>
+            <input type="text" id="full_name" autocomplete="name">
+          </div>
+          <div class="field jo-only">
             <label for="first_name_en">Full name in English <span class="ar">/ الاسم الكامل بالإنجليزية</span> <span class="req">*</span></label>
             <div class="name-parts">
               <input type="text" id="first_name_en" placeholder="First name" autocomplete="given-name" required>
@@ -193,9 +198,8 @@
               <input type="text" id="third_name_en" placeholder="Grandfather's name" required>
               <input type="text" id="last_name_en" placeholder="Family name" autocomplete="family-name" required>
             </div>
-            <input type="hidden" id="full_name">
           </div>
-          <div class="field">
+          <div class="field jo-only">
             <label for="first_name_ar">Full name in Arabic <span class="ar">/ الاسم الكامل بالعربية</span> <span class="req">*</span></label>
             <div class="name-parts" dir="rtl">
               <input type="text" id="first_name_ar" placeholder="الاسم الأول" lang="ar" required>
@@ -204,14 +208,14 @@
               <input type="text" id="last_name_ar" placeholder="اسم العائلة" lang="ar" required>
             </div>
           </div>
-          <div class="field">
+          <div class="field jo-only">
             <label for="email">Email <span class="ar">/ البريد الإلكتروني</span> <span class="req">*</span></label>
             <input type="email" id="email" autocomplete="email" inputmode="email" required>
           </div>
-          <div class="field">
+          <div class="field jo-only">
             <label for="national_id">National ID number <span class="ar">/ الرقم الوطني</span> <span class="req">*</span></label>
             <input type="text" id="national_id" inputmode="numeric" autocomplete="off" maxlength="20" required>
-            <div class="hint">As written on your ID card, or your personal number if you are not Jordanian · كما هو على الهوية، أو الرقم الشخصي لغير الأردنيين</div>
+            <div class="hint">As written on your ID card (personal number if you are not Jordanian) · كما هو على الهوية (الرقم الشخصي لغير الأردنيين)</div>
           </div>
           <div class="field">
             <label for="dob">Date of birth <span class="ar">/ تاريخ الميلاد</span> <span class="req">*</span></label>
@@ -510,7 +514,15 @@
         if (!isLeb) { lebSel.value = ""; lebSel.classList.remove("invalid"); }
       }
     }
+    syncJordanOnly();
     if (typeof syncArea === "function") syncArea();
+  }
+  function isJordanForm() { return selCountry.cc === "962"; }
+  function syncJordanOnly() {
+    var jo = isJordanForm();
+    [].forEach.call(document.querySelectorAll(".jo-only"), function (f) { f.style.display = jo ? "" : "none"; });
+    var single = document.getElementById("name-single");
+    if (single) single.style.display = jo ? "none" : "";
   }
   phoneLocal.addEventListener("input", function () { phoneLocal.value = phoneLocal.value.replace(/\D/g, ""); });
 
@@ -880,6 +892,7 @@
     var out = {}, nm = getParam("pf_name"), ph = getParam("pf_phone"), em = getParam("pf_email");
     if (em && EMAIL_RE.test(em)) out.email = em;
     if (nm) {
+      out.full_name = nm;  // the one box, for a country other than Jordan
       // One name box upstream, four here: first, father, grandfather(s), family, in its own language.
       var w = nm.trim().split(/\s+/), lang = AR_RE.test(nm) ? "_ar" : "_en";
       out["first_name" + lang] = w[0];
@@ -948,9 +961,11 @@
     msg.textContent = "";
 
     // Validate: outline every empty required field in red and block submit.
-    var REQUIRED = NAME_EN.concat(NAME_AR, ["email", "dob", "how_found", "living_area", "gender",
+    var JO = isJordanForm();
+    var REQUIRED = (JO ? NAME_EN.concat(NAME_AR, ["email"]) : ["full_name"]).concat(["dob", "how_found", "living_area", "gender",
                     "work_type", "currently_working", "education_level", "favorite_drink"])
                     .filter(function (id) { return !hiddenCols[id]; });
+    NAME_EN.concat(NAME_AR, ["email", "full_name"]).forEach(function (id) { markInvalid(id, false); });
     REQUIRED.forEach(function (id) { markInvalid(id, false); });
     markInvalid("phone_local", false);
     markInvalid("city", false);
@@ -958,10 +973,12 @@
 
     var missing = [];
     REQUIRED.forEach(function (id) { if (!val(id)) { markInvalid(id, true); missing.push(id); } });
-    NAME_EN.concat(NAME_AR).forEach(function (id) { if (!nameScriptOk(id)) { markInvalid(id, true); missing.push(id); } });
-    if (val("email") && !EMAIL_RE.test(val("email"))) { markInvalid("email", true); missing.push("email"); }
     markInvalid("national_id", false);
-    if (!/^[A-Za-z0-9]{5,20}$/.test(val("national_id"))) { markInvalid("national_id", true); missing.push("national_id"); }
+    if (JO) {
+      NAME_EN.concat(NAME_AR).forEach(function (id) { if (!nameScriptOk(id)) { markInvalid(id, true); missing.push(id); } });
+      if (val("email") && !EMAIL_RE.test(val("email"))) { markInvalid("email", true); missing.push("email"); }
+      if (!/^[A-Za-z0-9]{5,20}$/.test(val("national_id"))) { markInvalid("national_id", true); missing.push("national_id"); }
+    }
     markInvalid("area_pick", false);
     var pickEl = document.getElementById("area_pick");
     if (pickEl.style.display !== "none" && !pickEl.value) { markInvalid("area_pick", true); missing.push("area_pick"); }
@@ -1014,8 +1031,7 @@
       return;
     }
 
-    var fullName = joinedName(NAME_EN);
-    document.getElementById("full_name").value = fullName;
+    var fullName = JO ? joinedName(NAME_EN) : val("full_name");
     var phone = "+" + selCountry.cc + local;
 
     var file = chosenPhoto();
@@ -1034,12 +1050,12 @@
         // Submit via SECURITY DEFINER RPC: anon holds no direct table write grant (see 2026-08-09 lockdown).
         return db.rpc("submit_job_application", { p_data: {
           full_name: fullName,
-          first_name_en: val("first_name_en"), second_name_en: val("second_name_en"),
-          third_name_en: val("third_name_en"), last_name_en: val("last_name_en"),
-          first_name_ar: val("first_name_ar"), second_name_ar: val("second_name_ar"),
-          third_name_ar: val("third_name_ar"), last_name_ar: val("last_name_ar"),
-          email: val("email").toLowerCase(),
-          national_id: val("national_id"),
+          first_name_en: JO ? val("first_name_en") : null, second_name_en: JO ? val("second_name_en") : null,
+          third_name_en: JO ? val("third_name_en") : null, last_name_en: JO ? val("last_name_en") : null,
+          first_name_ar: JO ? val("first_name_ar") : null, second_name_ar: JO ? val("second_name_ar") : null,
+          third_name_ar: JO ? val("third_name_ar") : null, last_name_ar: JO ? val("last_name_ar") : null,
+          email: JO ? val("email").toLowerCase() : null,
+          national_id: JO ? val("national_id") : null,
           phone: phone,
           country: selCountry.name,
           date_of_birth: val("dob") || null,

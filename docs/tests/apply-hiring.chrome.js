@@ -97,7 +97,25 @@ function run() {
           say('city and area sent', d.city === 'Amman' && d.living_area === 'Khalda', d.city + '/' + d.living_area);
           say('photo path sent', d.photo_path === 'abc_face.jpg', d.photo_path);
         }
-        fetch('/result', { method: 'POST', body: JSON.stringify(out) });
+        // Outside Jordan (owner: Jordan only for now) the one name box comes back and nothing new is asked
+        $('card').style.display = '';  // the success panel hid the form; bring it back for a second applicant
+        set('country', 'Lebanon');
+        say('one name box outside Jordan', $('name-single').style.display !== 'none');
+        say('new questions hidden outside Jordan',
+            [].every.call(document.querySelectorAll('.jo-only'), function (f) { return f.style.display === 'none'; }));
+        set('full_name', 'Rami Khoury'); set('phone_local', '71234567'); set('is_lebanese', 'Yes');
+        set('national_id', ''); set('email', '');
+        var before = window.__calls.length;
+        $('submit-btn').disabled = false;
+        submit();
+        setTimeout(function () {
+          var c2 = window.__calls.slice(before).filter(function (x) { return x.name === 'submit_job_application'; })[0];
+          var d2 = c2 && c2.args && c2.args.p_data;
+          say('submitted outside Jordan without the Jordan questions', !!d2);
+          if (d2) say('only the one name is sent', d2.full_name === 'Rami Khoury' && d2.first_name_en === null &&
+                      d2.email === null && d2.national_id === null && d2.country === 'Lebanon', JSON.stringify(d2).slice(0, 200));
+          fetch('/result', { method: 'POST', body: JSON.stringify(out) });
+        }, 600);
       }, 600);
     }, 300);
   }, 300);
